@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JHOGA BTC</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Import Google Font "Poppins" -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Configure Tailwind to use Poppins font -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Poppins', 'sans-serif'],
+                    },
+                    colors: {
+                        /* Removed btc-gold and btc-orange */
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-out forwards',
+                        'pop-in': 'popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: 0, transform: 'translateY(10px)' },
+                            '100%': { opacity: 1, transform: 'translateY(0)' },
+                        },
+                        popIn: {
+                            '0%': { opacity: 0, transform: 'scale(0.8)' },
+                            '100%': { opacity: 1, transform: 'scale(1)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1f2937; /* gray-800 */
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #4b5563; /* gray-600 */
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #6b7280; /* gray-500 */
+        }
+
+        /* Gradient background */
+        body {
+            background: linear-gradient(135deg, #111827, #1f2937);
+        }
+        
+        /* Styles for the sticker panel */
+        #sticker-panel {
+            display: none; 
+            position: absolute;
+            bottom: calc(100% + 0.5rem); /* Position above the form with 0.5rem gap */
+            left: 0;
+            right: 0;
+            max-width: 42rem; 
+            margin-left: auto;
+            margin-right: auto;
+            background: #1f2937; /* gray-800 */
+            border: 1px solid #374151; /* gray-700 */
+            border-radius: 0.75rem; /* Larger rounding */
+            padding: 0.75rem;
+            grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+            gap: 0.5rem;
+            z-index: 10;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2), 0 4px 6px -2px rgba(0, 0, 0, 0.1);
+            animation: popIn 0.2s ease-out; /* Add pop-in animation */
+        }
+
+        .sticker-item {
+            font-size: 1.875rem; /* 30px */
+            line-height: 2.25rem; /* 36px */
+            text-align: center;
+            cursor: pointer;
+            border-radius: 0.5rem; /* More rounding */
+            padding: 0.25rem;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        .sticker-item:hover {
+            background-color: #374151; /* gray-700 */
+            transform: scale(1.1);
+        }
+        
+        .message-sticker {
+            font-size: 3.5rem; /* 56px, slightly larger */
+            line-height: 1;
+        }
+
+        /* Class for new messages */
+        .new-message {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+        
+        /* New styles for chat bubbles */
+        .message-item {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 0.5rem; /* 8px */
+        }
+        
+        .message-bubble {
+            max-width: 75%;
+            padding: 0.75rem 1rem; /* 12px 16px */
+            border-radius: 1.25rem; /* 20px */
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            word-wrap: break-word;
+        }
+        
+        .message-self {
+            align-self: flex-end;
+            background-color: #4f46e5; /* Indigo 600 */
+            color: white;
+            border-bottom-right-radius: 0.5rem; /* 8px */
+        }
+        
+        .message-other {
+            align-self: flex-start;
+            background-color: #374151; /* Gray 700 */
+            color: #f3f4f6; /* Gray 100 */
+            border-bottom-left-radius: 0.5rem; /* 8px */
+        }
+        
+        .message-content {
+            padding-top: 0.25rem;
+        }
+        
+        .message-user-id {
+            font-size: 0.75rem; /* 12px */
+            line-height: 1rem; /* 16px */
+            /* Use sans-serif font now, not mono */
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600; /* Bolder name */
+            color: #d1d5db; /* Gray 300 */
+            opacity: 0.9;
+            margin-bottom: 0.25rem;
+            truncate: true;
+        }
+        
+        .message-self .message-user-id {
+            color: #e0e7ff; /* Indigo 100 */
+        }
+        
+        .message-timestamp {
+            font-size: 0.7rem; /* 11.2px */
+            line-height: 1rem;
+            color: #9ca3af; /* Gray 400 */
+            margin-top: 0.25rem;
+        }
+        
+        .message-self .message-timestamp {
+            color: #c7d2fe; /* Indigo 200 */
+            text-align: right;
+        }
+        
+        .message-other .message-timestamp {
+            text-align: left;
+        }
+
+    </style>
+</head>
+<body class="text-gray-100 font-sans h-full flex flex-col">
+
+    <!-- Main Container -->
+    <div class="max-w-2xl w-full mx-auto flex flex-col h-full p-4">
+
+        <!-- Header -->
+        <header class="text-center py-5">
+            <h1 class="text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-indigo-500">JHOGA BTC</h1>
+            <p class="text-sm text-gray-400 mt-2">Anyone can send a message. Anyone can see it.</p>
+        </header>
+
+        <!-- User ID Display -->
+        <div class="py-2 text-center bg-gray-800/50 rounded-lg my-3 border border-gray-700/50 shadow-inner">
+            <span class="text-xs text-gray-400">Your Anonymous Name:</span>
+            <span id="user-id-display" class="text-xs text-gray-300 font-semibold">Loading...</span>
+        </div>
+
+        <!-- Messages Container -->
+        <main id="messages-container" class="flex-1 overflow-y-auto p-4 space-y-3 bg-gray-800/60 rounded-xl shadow-lg border border-gray-700/50">
+            <!-- Loading Message -->
+            <div id="loading-indicator" class="flex justify-center items-center h-full">
+                <div class="text-center text-gray-400">
+                    <svg class="animate-spin h-6 w-6 text-purple-400 mx-auto mb-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    <p>Connecting to the message wall...</p>
+                </div>
+            </div>
+            <!-- Messages will be dynamically inserted here -->
+        </main>
+
+        <!-- Wrapper to contain the sticker panel and position it correctly -->
+        <div class="relative w-full">
+            <!-- Sticker Panel (Hidden by default) -->
+            <div id="sticker-panel">
+                <!-- Stickers will be dynamically inserted here -->
+            </div>
+        </div>
+
+        <!-- Message Input Form -->
+        <form id="message-form" class="flex p-3 mt-4 bg-gray-800/60 rounded-xl shadow-lg border border-gray-700/50 items-center">
+            <input
+                type="text"
+                id="message-input"
+                placeholder="Type your message..."
+                class="flex-1 p-3 bg-transparent border-none text-white placeholder-gray-400 focus:outline-none focus:ring-0"
+                autocomplete="off"
+            >
+            <button
+                type="button"
+                id="sticker-button"
+                title="Send a sticker"
+                class="p-3 text-gray-300 hover:text-white rounded-lg transition-all duration-200 hover:bg-gray-700/50 focus:outline-none focus:ring-2 focus:ring-purple-500"
+            >
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+            </button>
+            <button
+                type="submit"
+                id="send-button"
+                class="p-3 ml-2 bg-gradient-to-r from-purple-500 to-indigo-600 text-white rounded-lg font-semibold shadow-md hover:from-purple-600 hover:to-indigo-700 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 focus:ring-offset-gray-800 transition-all duration-200 transform hover:scale-105 disabled:opacity-50"
+            >
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                </svg>
+            </button>
+        </form>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        // Import Firebase modules
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import {
+            getAuth,
+            signInAnonymously,
+            onAuthStateChanged,
+            signInWithCustomToken
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getFirestore,
+            collection,
+            addDoc,
+            query,
+            onSnapshot,
+            serverTimestamp,
+            setLogLevel
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // --- Firebase Configuration ---
+        // These variables are provided by the environment.
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        let db, auth;
+        let currentUserId = null;
+        let currentUserName = 'Anonymous'; // To store the fun name
+        let messagesUnsubscribe = null; // To store the snapshot listener
+        let audioCtx; // For notification sound
+
+        // --- Anonymous Name Parts ---
+        const colors = ['Red', 'Green', 'Blue', 'Purple', 'Yellow', 'Orange', 'Pink', 'Cyan', 'Teal', 'Lime', 'Ruby', 'Emerald', 'Sapphire'];
+        const animals = ['Lion', 'Tiger', 'Bear', 'Wolf', 'Fox', 'Panda', 'Koala', 'Zebra', 'Eagle', 'Shark', 'Whale', 'Dolphin', 'Octopus', 'Rhino', 'Hippo'];
+
+        // --- Sticker Definition ---
+        const stickers = [
+            '👍', '❤️', '😂', '😮', '😢', '🙏', '🎉', '🚀', '🤔', '👋', '🔥', '💯',
+            '😊', '🥳', '🤯', '😴', '🙄', '👏', '🧠', '👀', '👻', '🍕'
+        ];
+
+        // --- DOM Elements ---
+        const messagesContainer = document.getElementById('messages-container');
+        const messageForm = document.getElementById('message-form');
+        const messageInput = document.getElementById('message-input');
+        const sendButton = document.getElementById('send-button');
+        const userIdDisplay = document.getElementById('user-id-display');
+        const loadingIndicator = document.getElementById('loading-indicator');
+        const stickerButton = document.getElementById('sticker-button');
+        const stickerPanel = document.getElementById('sticker-panel');
+
+        // --- Core Functions ---
+
+        /**
+         * Generates a simple notification sound.
+         */
+        function playNotificationSound() {
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                // Check if context is suspended (autoplay policies)
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+
+                const oscillator = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+
+                oscillator.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+
+                oscillator.type = 'sine';
+                oscillator.frequency.setValueAtTime(880, audioCtx.currentTime); // A high 'A' note
+                gainNode.gain.setValueAtTime(0.08, audioCtx.currentTime); // Keep it subtle
+                
+                gainNode.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + 0.3);
+                oscillator.start();
+                oscillator.stop(audioCtx.currentTime + 0.3); // Play for 0.3 seconds
+            } catch (e) {
+                console.error("Audio playback error:", e);
+                // Audio context can fail if user hasn't interacted with the page yet.
+            }
+        }
+
+        /**
+         * Gets or creates an anonymous name for the user.
+         */
+        function getAnonymousName() {
+            let storedName = localStorage.getItem('anonymousName');
+            if (storedName) {
+                currentUserName = storedName;
+            } else {
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                const animal = animals[Math.floor(Math.random() * animals.length)];
+                const number = Math.floor(Math.random() * 90) + 10; // 10-99
+                currentUserName = `${color} ${animal} ${number}`;
+                localStorage.setItem('anonymousName', currentUserName);
+            }
+            return currentUserName;
+        }
+
+        /**
+         * Initializes the sticker panel with clickable stickers.
+         */
+        function initializeStickerPanel() {
+            stickers.forEach(emoji => {
+                const stickerEl = document.createElement('div');
+                stickerEl.classList.add('sticker-item');
+                stickerEl.textContent = emoji;
+                stickerEl.title = `Send ${emoji} sticker`; // Accessibility
+                stickerEl.onclick = () => {
+                    sendSticker(emoji);
+                    stickerPanel.style.display = 'none'; // Hide panel after sending
+                };
+                stickerPanel.appendChild(stickerEl);
+            });
+        }
+        
+        /**
+         * Helper function to format Firestore timestamp to a readable time.
+         * @param {Object} timestamp - Firestore Timestamp object.
+         */
+        function formatTimestamp(timestamp) {
+            if (!timestamp) {
+                return ''; // Return empty string if no timestamp
+            }
+            try {
+                const date = timestamp.toDate();
+                return date.toLocaleTimeString(undefined, {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    hour12: true // Use AM/PM
+                });
+            } catch (e) {
+                console.error("Error formatting timestamp:", e);
+                return ''; // Return empty on error
+            }
+        }
+
+        /**
+         * Initializes Firebase and sets up authentication.
+         */
+        async function initializeFirebase() {
+            try {
+                // Enable debug logging for Firestore
+                setLogLevel('Debug');
+
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+
+                // Listen for authentication state changes
+                onAuthStateChanged(auth, async (user) => {
+                    if (user) {
+                        // User is signed in
+                        console.log('User authenticated anonymously:', user.uid);
+                        currentUserId = user.uid;
+                        userIdDisplay.textContent = getAnonymousName(); // Get/Set the user's fun name
+                        sendButton.disabled = false;
+                        
+                        // Start listening for messages ONLY after auth is ready
+                        listenForMessages();
+                    } else {
+                        // User is signed out, or auth token is invalid.
+                        // Try to sign in.
+                        console.log('No user found, attempting sign-in...');
+                        currentUserId = null;
+                        userIdDisplay.textContent = 'Authenticating...';
+                        sendButton.disabled = true;
+
+                        if (messagesUnsubscribe) {
+                            messagesUnsubscribe(); // Stop listening if user logs out
+                        }
+
+                        try {
+                            if (initialAuthToken) {
+                                console.log('Signing in with custom token...');
+                                await signInWithCustomToken(auth, initialAuthToken);
+                            } else {
+                                console.log('Signing in anonymously...');
+                                await signInAnonymously(auth);
+                            }
+                        } catch (authError) {
+                            console.error("Error during sign-in:", authError);
+                            userIdDisplay.textContent = "Authentication Failed";
+                            loadingIndicator.textContent = "Could not connect. Please refresh.";
+                        }
+                    }
+                });
+
+            } catch (e) {
+                console.error("Error initializing Firebase:", e);
+                messagesContainer.innerHTML = '<p class="text-red-400">Error connecting to the message service. Please check console.</p>';
+            }
+        }
+
+        /**
+         * Listens for new messages in Firestore and displays them.
+         */
+        function listenForMessages() {
+            if (!db || !currentUserId) {
+                console.warn("Firestore or User ID not ready, skipping message listener.");
+                return;
+            }
+
+            // Unsubscribe from any previous listener
+            if (messagesUnsubscribe) {
+                messagesUnsubscribe();
+            }
+            
+            // Path to the public collection
+            const messagesCollectionPath = `artifacts/${appId}/public/data/messages`;
+            const q = query(collection(db, messagesCollectionPath));
+
+            let isFirstLoad = true; // Flag to check if it's the initial data load
+
+            messagesUnsubscribe = onSnapshot(q, (snapshot) => {
+                if (loadingIndicator) {
+                    loadingIndicator.style.display = 'none'; // Hide loading message
+                }
+                
+                let messages = [];
+                snapshot.forEach((doc) => {
+                    // Store doc id to check if it's new
+                    messages.push({ id: doc.id, ...doc.data() });
+                });
+
+                // Sort messages in memory by timestamp (as per instructions)
+                messages.sort((a, b) => {
+                    const timeA = a.createdAt ? a.createdAt.seconds : 0;
+                    const timeB = b.createdAt ? b.createdAt.seconds : 0;
+                    return timeA - timeB;
+                });
+
+                // Check for new messages to apply animation
+                const oldMessageIds = new Set(Array.from(messagesContainer.children).map(child => child.dataset.messageId));
+                const newMessages = messages.filter(msg => !oldMessageIds.has(msg.id));
+
+                displayMessages(messages, isFirstLoad ? [] : newMessages.map(msg => msg.id));
+                isFirstLoad = false; // Set flag to false after first load
+
+            }, (error) => {
+                console.error("Error listening for messages:", error);
+                loadingIndicator.textContent = "Error loading messages.";
+            });
+        }
+
+        /**
+         * Renders the messages to the DOM.
+         * @param {Array} messages - Array of message objects.
+         * @param {Array} newMessageIds - Array of IDs for messages that were just added.
+         */
+        function displayMessages(messages, newMessageIds = []) {
+            const shouldScroll = messagesContainer.scrollTop + messagesContainer.clientHeight + 50 >= messagesContainer.scrollHeight;
+
+            messagesContainer.innerHTML = ''; // Clear existing messages
+
+            if (messages.length === 0) {
+                messagesContainer.innerHTML = `<p class="text-center text-gray-400">No messages yet. Be the first!</p>`;
+                return; // Added return to stop execution
+            }
+
+            let playedSound = false; // Ensure sound only plays once per batch
+
+            messages.forEach(msg => {
+                const isSelf = msg.userId === currentUserId;
+                
+                // 1. Create the main item container
+                const msgItem = document.createElement('div');
+                msgItem.classList.add('message-item');
+                msgItem.dataset.messageId = msg.id; // For animation tracking
+                
+                // Add animation class if it's a new message
+                if (newMessageIds.includes(msg.id)) {
+                    msgItem.classList.add('new-message');
+                    // If it's a new message and not from us, play sound
+                    if (!isSelf && !playedSound) {
+                        playNotificationSound();
+                        playedSound = true;
+                    }
+                }
+
+                // 2. Create the bubble
+                const msgBubble = document.createElement('div');
+                msgBubble.classList.add('message-bubble');
+                msgBubble.classList.add(isSelf ? 'message-self' : 'message-other');
+
+                // 3. Create and add the User ID
+                const userSpan = document.createElement('div');
+                userSpan.classList.add('message-user-id');
+                // Display "You" or the sender's anonymous name
+                userSpan.textContent = isSelf ? 'You' : (msg.userName || 'Anonymous');
+                msgBubble.appendChild(userSpan);
+
+                // 4. Create and add the content (text or sticker)
+                const contentWrapper = document.createElement('div');
+                contentWrapper.classList.add('message-content');
+                
+                if (msg.type === 'sticker' && msg.content) {
+                    // This is a sticker message
+                    const stickerP = document.createElement('p');
+                    stickerP.classList.add('message-sticker');
+                    stickerP.classList.add(isSelf ? 'text-right' : 'text-left');
+                    stickerP.textContent = msg.content;
+                    contentWrapper.appendChild(stickerP);
+                } else {
+                    // This is a text message
+                    const textContent = msg.content || msg.text; // Handle old and new
+                    const textP = document.createElement('p');
+                    textP.textContent = textContent || '';
+                    contentWrapper.appendChild(textP);
+                }
+                msgBubble.appendChild(contentWrapper);
+                
+                // 5. Create and add the Timestamp
+                const timestampSpan = document.createElement('div');
+                timestampSpan.classList.add('message-timestamp');
+                timestampSpan.textContent = formatTimestamp(msg.createdAt);
+                
+                // Append bubble and timestamp to the item container
+                msgItem.appendChild(msgBubble);
+                msgItem.appendChild(timestampSpan);
+                
+                // Add the complete item to the main container
+                messagesContainer.appendChild(msgItem);
+            });
+
+            // Auto-scroll to the bottom only if user was already at the bottom
+            if (shouldScroll) {
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            }
+        }
+
+        /**
+         * Sends a new text message to Firestore.
+         */
+        async function sendTextMessage(e) {
+            e.preventDefault();
+            if (!db || !currentUserId) {
+                console.error("Cannot send message: Firestore or user not ready.");
+                return;
+            }
+
+            const text = messageInput.value.trim();
+            if (text === '') return;
+
+            // Disable button to prevent double sending
+            sendButton.disabled = true;
+            messageInput.disabled = true;
+
+            const messagesCollectionPath = `artifacts/${appId}/public/data/messages`;
+
+            try {
+                await addDoc(collection(db, messagesCollectionPath), {
+                    type: 'text', // Specify message type
+                    content: text, // Use 'content' field
+                    userId: currentUserId,
+                    userName: currentUserName, // Add the user's name
+                    createdAt: serverTimestamp()
+                });
+
+                // Clear input
+                messageInput.value = '';
+
+            } catch (error) {
+                console.error("Error sending message: ", error);
+                // Optionally show an error to the user
+            } finally {
+                // Re-enable input
+                sendButton.disabled = false;
+                messageInput.disabled = false;
+                messageInput.focus();
+            }
+        }
+
+        /**
+         * Sends a new sticker message to Firestore.
+         */
+        async function sendSticker(emoji) {
+            if (!db || !currentUserId) {
+                console.error("Cannot send sticker: Firestore or user not ready.");
+                return;
+            }
+
+            // Disable button briefly to prevent spam/double-sending
+            stickerButton.disabled = true;
+
+            const messagesCollectionPath = `artifacts/${appId}/public/data/messages`;
+
+            try {
+                await addDoc(collection(db, messagesCollectionPath), {
+                    type: 'sticker',
+                    content: emoji,
+                    userId: currentUserId,
+                    userName: currentUserName, // Add the user's name
+                    createdAt: serverTimestamp()
+                });
+            } catch (error) {
+                console.error("Error sending sticker: ", error);
+            } finally {
+                // Re-enable button
+                stickerButton.disabled = false;
+            }
+        }
+
+        // --- Event Listeners ---
+        messageForm.addEventListener('submit', sendTextMessage);
+
+        // Toggle sticker panel
+        stickerButton.addEventListener('click', (e) => {
+            e.stopPropagation(); // Prevent click from bubbling to document
+            const isHidden = stickerPanel.style.display === 'none' || stickerPanel.style.display === '';
+            stickerPanel.style.display = isHidden ? 'grid' : 'none';
+        });
+
+        // Hide sticker panel when clicking outside
+        document.addEventListener('click', (e) => {
+            // Hide if the click is not on the panel and not on the button
+            if (!stickerPanel.contains(e.target) && e.target !== stickerButton) {
+                stickerPanel.style.display = 'none';
+            }
+        });
+
+
+        // --- Start Application ---
+        initializeStickerPanel(); // Set up the sticker panel
+        initializeFirebase();
+        messageInput.focus(); // Auto-focus the message input on load
+
+    </script>
+</body>
+</html>
